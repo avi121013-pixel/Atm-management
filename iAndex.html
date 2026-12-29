@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATM Management System (student demo)</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#10161c;color:#e8f0f4;font:16px/1.5 system-ui,sans-serif}
+main{width:min(92vw,360px);background:#1b252e;border-radius:14px;padding:20px}
+h1{font-size:19px;margin:0 0 4px;text-align:center}
+.note{font-size:13px;color:#9fb3c0;text-align:center;margin:0 0 14px}
+#screen{background:#07251c;color:#8dffc4;font-family:monospace;border-radius:8px;padding:12px;min-height:52px;white-space:pre-line}
+input,button{width:100%;box-sizing:border-box;font:inherit;border-radius:8px;border:0;padding:11px;margin-top:8px}
+button{background:#2f7fd6;color:#fff;cursor:pointer}
+button.alt{background:#3a4753}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>ATM Management System</h1>
+  <p class="note">Student project demo. No real money. Demo PIN: 1234. Never type your real PIN.</p>
+  <div id="screen" role="status"></div>
+  <form id="entry" autocomplete="off">
+    <input id="value" type="number" step="any" inputmode="decimal" aria-label="Value">
+    <button>Enter</button>
+    <button type="button" class="alt" id="cancel">Back</button>
+  </form>
+  <div id="menu" hidden>
+    <button data-a="balance">1. Check Balance</button>
+    <button data-a="deposit">2. Deposit Money</button>
+    <button data-a="withdraw">3. Withdraw Money</button>
+    <button data-a="pin">4. Change PIN</button>
+    <button data-a="exit" class="alt">5. Exit</button>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let pin='1234', balance=5000, step='login';
+const rs=n=>'Rs. '+n.toFixed(2);
+function show(text,next){
+  step=next; $('screen').textContent=text;
+  $('menu').hidden=next!=='menu'; $('entry').hidden=next==='menu';
+  $('cancel').hidden=next==='login'; $('value').value='';
+  if(next!=='menu') $('value').focus();
+}
+$('menu').onclick=e=>{
+  const a=e.target.dataset.a; if(!a) return;
+  if(a==='balance') show('Your Current Balance: '+rs(balance),'menu');
+  if(a==='deposit') show('Enter Amount to Deposit:','deposit');
+  if(a==='withdraw') show('Enter Amount to Withdraw:','withdraw');
+  if(a==='pin') show('Enter New 4-Digit PIN:','pin');
+  if(a==='exit') show('Thank You for Using Our ATM!\nEnter your PIN to log in again:','login');
+};
+$('entry').onsubmit=e=>{
+  e.preventDefault();
+  const text=$('value').value.trim(), n=Number(text);
+  if(step==='login') return text===pin ? show('Login Successful!','menu') : show('Incorrect PIN! Access Denied.\nEnter Your ATM PIN:','login');
+  if(step==='pin'){
+    if(!/^[1-9]\d{3}$/.test(text)) return show('Please Enter a Valid 4-Digit PIN.','menu');
+    pin=text; return show('PIN Changed Successfully!','menu');
+  }
+  if(!(n>0)) return show('Invalid Amount!','menu');
+  if(step==='deposit'){ balance+=n; return show('Money Deposited Successfully!\nUpdated Balance: '+rs(balance),'menu'); }
+  if(n>balance) return show('Insufficient Balance!','menu');
+  balance-=n; show('Please Collect Your Cash.\nRemaining Balance: '+rs(balance),'menu');
+};
+$('cancel').onclick=()=>show('Choose an option.','menu');
+show('Enter Your ATM PIN:','login');
+</script>
+</body>
+</html>
